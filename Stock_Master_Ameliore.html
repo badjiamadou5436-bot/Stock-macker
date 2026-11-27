@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b6b52">
+<title>Stock Master</title>
+<style>
+:root{--green:#087653;--green2:#0d966a;--ink:#172b25;--muted:#71817b;--bg:#f3f7f5;--line:#e3ece7;--white:#fff;--red:#d94343;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.app{max-width:1180px;margin:auto;min-height:100vh}
+header{background:linear-gradient(120deg,#075b43,#0b8b63);color:white;padding:20px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #073d2b22}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:#ffffff20;display:grid;place-items:center;font-size:23px}.brand h1{font-size:20px;margin:0;letter-spacing:.2px}.brand small{opacity:.8}.subpill{font-size:11px;background:#ffffff20;border:1px solid #ffffff30;padding:7px 10px;border-radius:30px}
+nav{display:flex;gap:7px;overflow:auto;margin-top:18px;padding-bottom:2px}nav button{white-space:nowrap;color:#e7fff5;background:#ffffff17;padding:10px 13px;border-radius:10px;font-size:13px}nav button.active{background:white;color:var(--green);font-weight:750}
+main{padding:20px 16px 90px}.page{display:none}.page.active{display:block}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.heading h2{font-size:22px;margin:0}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 5px 18px #193b2a08}.stat .label{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:23px;margin-top:8px}.stat .hint{font-size:11px;color:var(--muted);margin-top:4px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-top:14px}.panel h3{font-size:15px;margin:0 0 14px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{padding:11px 14px;border-radius:11px;background:var(--green);color:white;font-weight:700;font-size:13px}.btn.secondary{background:#e8f4ef;color:var(--green)}.btn.danger{background:#fff0f0;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:12px;color:#52645c;font-weight:650}.field input,.field select{width:100%;padding:12px;border:1px solid #dce7e1;border-radius:10px;background:white;outline:none;color:var(--ink)}.field input:focus,.field select:focus{border-color:var(--green2);box-shadow:0 0 0 3px #0d966a18}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.formgrid .wide{grid-column:1/-1}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}th{font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}.tag{display:inline-block;border-radius:30px;padding:5px 8px;font-size:11px;font-weight:700;background:#e8f5ef;color:var(--green)}.tag.low{background:#fff3df;color:var(--amber)}.tag.out{background:#ffeded;color:var(--red)}.empty{text-align:center;padding:28px;color:var(--muted);font-size:13px}.notice{padding:12px 14px;border-radius:12px;background:#fff7e8;color:#855b13;font-size:13px;margin-bottom:14px}.success{background:#e9f7f0;color:#126443}.modal{display:none;position:fixed;inset:0;background:#10251dcc;z-index:20;align-items:center;justify-content:center;padding:16px}.modal.show{display:flex}.modalbox{width:min(520px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h3{margin:0}.x{background:#eef3f0;border-radius:9px;padding:7px 10px}.rowbetween{display:flex;justify-content:space-between;align-items:center;gap:10px}.subscription{background:linear-gradient(135deg,#075b43,#0b8b63);color:white;border-radius:18px;padding:22px}.subscription h3{margin:0 0 8px}.price{font-size:32px;font-weight:800;margin:12px 0}.subscription p{font-size:13px;opacity:.88;line-height:1.5}.foot{font-size:11px;color:var(--muted);text-align:center;margin-top:24px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.stat strong{font-size:20px}.heading h2{font-size:20px}}
+@media(max-width:420px){main{padding:15px 11px 80px}.stat{padding:13px}.brand h1{font-size:18px}.subpill{font-size:10px}.formgrid{grid-template-columns:1fr}.formgrid .wide{grid-column:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="top">
+  <div class="brand"><div class="logo">📦</div><div><h1>Stock Master</h1><small>Gérez votre activité simplement</small></div></div>
+  <div class="subpill" id="subPill">Version gratuite</div>
+ </div>
+ <nav id="nav">
+  <button class="active" data-page="dashboard">Accueil</button><button data-page="products">Produits</button><button data-page="sales">Ventes</button><button data-page="history">Historique</button><button data-page="subscription">Abonnement</button>
+ </nav>
+</header>
+<main>
+<section class="page active" id="dashboard">
+ <div class="heading"><div><h2>Tableau de bord</h2><div class="muted" id="today"></div></div><button class="btn" onclick="openProduct()">+ Produit</button></div>
+ <div class="grid">
+  <div class="stat"><div class="label">Chiffre d'affaires</div><strong id="revenue">0 F</strong><div class="hint">Total des ventes enregistrées</div></div>
+  <div class="stat"><div class="label">Bénéfice estimé</div><strong id="profit">0 F</strong><div class="hint">Ventes moins coût d'achat</div></div>
+  <div class="stat"><div class="label">Produits en stock</div><strong id="stockCount">0</strong><div class="hint">Quantité totale disponible</div></div>
+  <div class="stat"><div class="label">Nombre de ventes</div><strong id="saleCount">0</strong><div class="hint">Transactions enregistrées</div></div>
+ </div>
+ <div class="two">
+  <div class="panel"><h3>Actions rapides</h3><div class="actions"><button class="btn" onclick="openProduct()">Ajouter un produit</button><button class="btn secondary" onclick="openSale()">Enregistrer une vente</button><button class="btn secondary" onclick="go('products')">Voir le stock</button></div></div>
+  <div class="panel"><h3>Alertes de stock</h3><div id="alerts" class="muted">Aucune alerte pour le moment.</div></div>
+ </div>
+ <div class="panel" style="margin-top:14px"><div class="rowbetween"><h3>Dernières ventes</h3><button class="btn small secondary" onclick="go('history')">Tout voir</button></div><div id="recentSales"></div></div>
+</section>
+<section class="page" id="products">
+ <div class="heading"><div><h2>Gestion du stock</h2><div class="muted">Ajoutez et suivez vos produits</div></div><button class="btn" onclick="openProduct()">+ Ajouter</button></div>
+ <div class="panel"><div class="field"><label>Rechercher un produit</label><input id="searchProduct" placeholder="Nom ou catégorie..." oninput="renderProducts()"></div><div id="productTable"></div></div>
+</section>
+<section class="page" id="sales">
+ <div class="heading"><div><h2>Nouvelle vente</h2><div class="muted">Le stock sera mis à jour automatiquement</div></div></div>
+ <div class="panel" style="max-width:650px">
+  <form id="saleForm" onsubmit="submitSale(event)">
+   <div class="field"><label>Produit</label><select id="saleProduct" required></select></div>
+   <div class="formgrid"><div class="field"><label>Quantité vendue</label><input id="saleQty" type="number" min="1" step="1" value="1" required></div><div class="field"><label>Prix de vente unitaire (FCFA)</label><input id="salePrice" type="number" min="0" step="1" required></div></div>
+   <div class="field"><label>Client (facultatif)</label><input id="saleClient" placeholder="Nom du client"></div>
+   <button class="btn" type="submit">Valider la vente</button>
+  </form>
+ </div>
+</section>
+<section class="page" id="history">
+ <div class="heading"><div><h2>Historique des ventes</h2><div class="muted">Toutes les transactions de cet appareil</div></div><button class="btn small secondary" onclick="exportCSV()">Exporter CSV</button></div>
+ <div class="panel"><div id="historyTable"></div></div>
+</section>
+<section class="page" id="subscription">
+ <div class="heading"><div><h2>Mon abonnement</h2><div class="muted">Les tarifs de Stock Master</div></div></div>
+ <div class="subscription">
+  <h3>Stock Master Premium</h3><div class="price">3 000 FCFA <span style="font-size:14px;font-weight:500">/ premier mois</span></div>
+  <p>Ensuite, renouvellement à 2 000 FCFA par mois. Profitez du suivi de vos produits, de vos ventes et de vos bénéfices.</p>
+  <button class="btn" style="background:white;color:#075b43" onclick="showPaymentInfo()">Voir les modalités de paiement</button>
+ </div>
+ <div class="panel" style="margin-top:14px">
+   <h3>État de l'abonnement</h3>
+   <p class="muted" id="subscriptionStatus">Version de démonstration : aucun abonnement payant n'est activé.</p>
+   <div class="tag">Paiement sécurisé à connecter</div>
+   <p class="muted" style="margin-top:12px">Choisissez Wave ou Orange Money pour préparer une demande de paiement. Le règlement réel nécessite un compte marchand validé et un serveur sécurisé.</p>
+   <div class="actions">
+    <button class="btn" onclick="openPayment('wave')">Payer avec Wave</button>
+    <button class="btn secondary" onclick="openPayment('orange_money')">Payer avec Orange Money</button>
+   </div>
+  </div></div>
+</section>
+<div class="foot">Stock Master • Vos données restent enregistrées sur cet appareil.</div>
+</main>
+</div>
+<div class="modal" id="productModal"><div class="modalbox">
+ <div class="modalhead"><h3 id="productModalTitle">Ajouter un produit</h3><button class="x" onclick="closeModal('productModal')">✕</button></div>
+ <form id="productForm" onsubmit="saveProduct(event)">
+  <input type="hidden" id="editId">
+  <div class="field"><label>Nom du produit</label><input id="pName" required maxlength="80" placeholder="Ex. Savon, huile, boisson..."></div>
+  <div class="formgrid">
+   <div class="field"><label>Catégorie</label><input id="pCategory" placeholder="Ex. Beauté"></div>
+   <div class="field"><label>Quantité en stock</label><input id="pQty" type="number" min="0" step="1" required></div>
+   <div class="field"><label>Prix d'achat (FCFA)</label><input id="pCost" type="number" min="0" step="1" required></div>
+   <div class="field"><label>Prix de vente (FCFA)</label><input id="pPrice" type="number" min="0" step="1" required></div>
+   <div class="field wide"><label>Seuil d'alerte (quantité minimale)</label><input id="pMin" type="number" min="0" step="1" value="3"></div>
+  </div>
+  <button class="btn" type="submit">Enregistrer le produit</button>
+ </form>
+</div></div>
+<div class="modal" id="confirmModal"><div class="modalbox"><div class="modalhead"><h3>Confirmation</h3><button class="x" onclick="closeModal('confirmModal')">✕</button></div><p id="confirmText"></p><div class="actions"><button class="btn danger" id="confirmYes">Confirmer</button><button class="btn secondary" onclick="closeModal('confirmModal')">Annuler</button></div></div>
+<div class="modal" id="paymentModal"><div class="modalbox">
+ <div class="modalhead"><h3>Demande de paiement Premium</h3><button class="x" onclick="closeModal('paymentModal')">✕</button></div>
+ <p id="paymentMethodLabel" class="muted">Moyen de paiement sélectionné</p>
+ <div class="subscription" style="margin:12px 0">
+  <h3>Stock Master Premium</h3><div class="price">3 000 FCFA</div>
+  <p>Premier mois. Les renouvellements prévus sont de 2 000 FCFA par mois.</p>
+ </div>
+ <div class="field"><label>Numéro de téléphone du payeur</label><input id="payerPhone" inputmode="tel" autocomplete="tel" placeholder="Ex. 77 000 00 00" maxlength="20"></div>
+ <p class="muted">Cette interface ne débite aucun compte. Le serveur marchand doit créer la transaction et confirmer le paiement auprès du fournisseur avant toute activation.</p>
+ <button class="btn" id="startPaymentBtn" onclick="startPayment()">Continuer vers le paiement</button>
+ <div id="paymentMessage" class="muted" style="margin-top:12px" aria-live="polite"></div>
+</div></div>
+</div>
+<script>
+const KEY='stockmaster_data_v1';
+let data={products:[],sales:[]};
+try{const saved=localStorage.getItem(KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&Array.isArray(parsed.products)&&Array.isArray(parsed.sales))data=parsed;}}catch(e){}
+const money=n=>new Intl.NumberFormat('fr-FR').format(Math.round(Number(n)||0))+' F';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){alert("Espace de stockage indisponible. Exportez vos données régulièrement.");}};
+const today=()=>new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+document.getElementById('today').textContent=today();
+function go(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));if(page==='products')renderProducts();if(page==='sales')fillSaleProducts();if(page==='history')renderHistory();window.scrollTo(0,0);}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+function openProduct(id=null){
+ const p=id?data.products.find(x=>x.id===id):null;document.getElementById('productForm').reset();document.getElementById('editId').value=p?.id||'';
+ document.getElementById('productModalTitle').textContent=p?'Modifier le produit':'Ajouter un produit';
+ document.getElementById('pName').value=p?.name||'';document.getElementById('pCategory').value=p?.category||'';document.getElementById('pQty').value=p?.qty??0;document.getElementById('pCost').value=p?.cost??0;document.getElementById('pPrice').value=p?.price??0;document.getElementById('pMin').value=p?.min??3;
+ document.getElementById('productModal').classList.add('show');
+}
+function saveProduct(e){e.preventDefault();const id=document.getElementById('editId').value;const p={id:id||String(Date.now()),name:document.getElementById('pName').value.trim(),category:document.getElementById('pCategory').value.trim(),qty:Number(document.getElementById('pQty').value),cost:Number(document.getElementById('pCost').value),price:Number(document.getElementById('pPrice').value),min:Number(document.getElementById('pMin').value)||0};if(!p.name)return;if(id){const i=data.products.findIndex(x=>x.id===id);if(i>=0)data.products[i]=p;}else data.products.push(p);save();closeModal('productModal');renderAll();}
+function renderProducts(){const q=(document.getElementById('searchProduct')?.value||'').toLowerCase();const list=data.products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));const el=document.getElementById('productTable');if(!list.length){el.innerHTML='<div class="empty">Aucun produit trouvé. Ajoutez votre premier produit.</div>';return;}el.innerHTML='<div class="tablewrap"><table><thead><tr><th>Produit</th><th>Stock</th><th>Achat</th><th>Vente</th><th>État</th><th>Actions</th></tr></thead><tbody>'+list.map(p=>`<tr><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.category||'Sans catégorie')}</span></td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${p.qty===0?'<span class="tag out">Épuisé</span>':p.qty<=p.min?'<span class="tag low">Faible</span>':'<span class="tag">Disponible</span>'}</td><td><button class="btn small secondary" onclick="openProduct('${p.id}')">Modifier</button> <button class="btn small danger" onclick="deleteProduct('${p.id}')">Supprimer</button></td></tr>`).join('')+'</tbody></table></div>';}
+function deleteProduct(id){ask('Supprimer ce produit ? Les ventes déjà enregistrées seront conservées.',()=>{data.products=data.products.filter(p=>p.id!==id);save();renderAll();});}
+function fillSaleProducts(){const s=document.getElementById('saleProduct');const available=data.products.filter(p=>p.qty>0);s.innerHTML=available.length?available.map(p=>`<option value="${p.id}">${esc(p.name)} — ${p.qty} disponible(s)</option>`).join(''):'<option value="">Aucun produit en stock</option>';const p=available[0];document.getElementById('salePrice').value=p?.price??'';}
+document.getElementById('saleProduct').addEventListener('change',e=>{const p=data.products.find(x=>x.id===e.target.value);document.getElementById('salePrice').value=p?.price??'';});
+function openSale(){go('sales');}
+function submitSale(e){e.preventDefault();const p=data.products.find(x=>x.id===document.getElementById('saleProduct').value);const qty=Number(document.getElementById('saleQty').value),price=Number(document.getElementById('salePrice').value);if(!p||qty<1||qty>p.qty){alert('Vérifiez le produit et la quantité disponible.');return;}if(price<0){alert('Le prix doit être positif.');return;}p.qty-=qty;data.sales.unshift({id:String(Date.now()),productId:p.id,name:p.name,qty,price,cost:p.cost,total:qty*price,profit:qty*(price-p.cost),client:document.getElementById('saleClient').value.trim(),date:new Date().toISOString()});save();document.getElementById('saleForm').reset();document.getElementById('saleQty').value=1;renderAll();fillSaleProducts();alert('Vente enregistrée avec succès.');}
+function renderHistory(){const el=document.getElementById('historyTable');if(!data.sales.length){el.innerHTML='<div class="empty">Aucune vente enregistrée pour le moment.</div>';return;}el.innerHTML='<div class="tablewrap"><table><thead><tr><th>Date</th><th>Produit</th><th>Qté</th><th>Montant</th><th>Bénéfice</th><th>Client</th></tr></thead><tbody>'+data.sales.map(s=>`<tr><td>${new Date(s.date).toLocaleString('fr-FR')}</td><td>${esc(s.name)}</td><td>${s.qty}</td><td>${money(s.total)}</td><td>${money(s.profit)}</td><td>${esc(s.client||'—')}</td></tr>`).join('')+'</tbody></table></div>';}
+function renderDashboard(){const revenue=data.sales.reduce((a,s)=>a+s.total,0),profit=data.sales.reduce((a,s)=>a+s.profit,0),stock=data.products.reduce((a,p)=>a+p.qty,0);document.getElementById('revenue').textContent=money(revenue);document.getElementById('profit').textContent=money(profit);document.getElementById('stockCount').textContent=stock;document.getElementById('saleCount').textContent=data.sales.length;const low=data.products.filter(p=>p.qty<=p.min);document.getElementById('alerts').innerHTML=low.length?low.map(p=>`<div style="margin:7px 0"><span class="tag ${p.qty===0?'out':'low'}">${p.qty===0?'Épuisé':'Stock faible'}</span> <b>${esc(p.name)}</b> <span class="muted">(${p.qty} restant(s))</span></div>`).join(''):'Aucune alerte pour le moment.';const recent=data.sales.slice(0,5);document.getElementById('recentSales').innerHTML=recent.length?'<div class="tablewrap"><table><thead><tr><th>Produit</th><th>Quantité</th><th>Montant</th><th>Date</th></tr></thead><tbody>'+recent.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.qty}</td><td>${money(s.total)}</td><td>${new Date(s.date).toLocaleDateString('fr-FR')}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Vos ventes récentes apparaîtront ici.</div>';}
+function renderAll(){renderDashboard();renderProducts();fillSaleProducts();renderHistory();}
+function ask(msg,fn){document.getElementById('confirmText').textContent=msg;const b=document.getElementById('confirmYes');b.onclick=()=>{closeModal('confirmModal');fn();};document.getElementById('confirmModal').classList.add('show');}
+let selectedPaymentMethod = null;
+function openPayment(method){
+ selectedPaymentMethod = method;
+ const label = method === 'wave' ? 'Wave' : 'Orange Money';
+ document.getElementById('paymentMethodLabel').textContent = 'Moyen choisi : ' + label;
+ document.getElementById('paymentMessage').textContent = '';
+ document.getElementById('payerPhone').value = '';
+ document.getElementById('paymentModal').classList.add('show');
+}
+async function startPayment(){
+ const phone = document.getElementById('payerPhone').value.trim();
+ const message = document.getElementById('paymentMessage');
+ const button = document.getElementById('startPaymentBtn');
+ if(!selectedPaymentMethod){message.textContent = 'Choisissez d’abord un moyen de paiement.';return;}
+ if(!/^[+0-9 ()-]{8,20}$/.test(phone)){message.textContent = 'Entrez un numéro de téléphone valide.';return;}
+ // Endpoint à créer sur un serveur sécurisé. Ne jamais mettre de clé API dans ce fichier.
+ const PAYMENT_API_ENDPOINT = '/api/payments/initiate';
+ button.disabled = true;
+ button.textContent = 'Préparation...';
+ message.textContent = 'Connexion au service de paiement...';
+ try{
+  const response = await fetch(PAYMENT_API_ENDPOINT,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({provider:selectedPaymentMethod,phone,amount:3000,currency:'XOF',plan:'premium_first_month'})
+  });
+  const result = await response.json().catch(()=>({}));
+  if(!response.ok || !result.checkout_url){
+   throw new Error(result.message || 'Le service marchand n’est pas encore configuré.');
+  }
+  window.location.href = result.checkout_url;
+ }catch(error){
+  message.textContent = 'Paiement non démarré : ' + (error.message || 'service indisponible') + '. Le serveur marchand doit d’abord être configuré.';
+ }finally{
+  button.disabled = false;
+  button.textContent = 'Continuer vers le paiement';
+ }
+}
+function showPaymentInfo(){openPayment('wave');}
+function exportCSV(){if(!data.sales.length){alert('Aucune vente à exporter.');return;}const rows=[['Date','Produit','Quantité','Prix unitaire','Montant','Bénéfice','Client'],...data.sales.map(s=>[new Date(s.date).toLocaleString('fr-FR'),s.name,s.qty,s.price,s.total,s.profit,s.client||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='stock-master-ventes.csv';a.click();URL.revokeObjectURL(url);}
+renderAll();
+</script>
+</body>
+</html>
